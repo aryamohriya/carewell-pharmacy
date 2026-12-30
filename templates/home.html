@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="hero-text"><div class="hero-kicker"><span class="mini-cross" aria-hidden="true">✚</span> YOUR EVERYDAY WELLBEING</div><h1 id="hero-title">Care that feels<br>like <em>home.</em></h1><p>Make everyday health and self-care simpler. Explore first aid, personal care and family essentials in one friendly place.</p><a href="#shop" class="primary">Explore essentials</a><div class="hero-minor"><span class="check-circle">✓</span> Browse, compare and create a demo order.</div></div>
+  <div class="hero-image"><img src="{{ url_for('static', filename='assets/hero.webp') }}" alt="Illustrative pharmacist in a bright, welcoming pharmacy" width="1200" height="800"><div class="hero-label"><span class="hero-label-icon">✚</span><div><strong>Care in every detail.</strong><small>Made for everyday life</small></div></div></div>
+</section>
+<section class="benefits wrap" aria-label="Store features"><div><span class="benefit-icon">✚</span><div><strong>Everyday essentials</strong><p>Browse by category</p></div></div><div><span class="benefit-icon">◎</span><div><strong>Simple product search</strong><p>Find what you need</p></div></div><div><span class="benefit-icon">▤</span><div><strong>Demo order tracking</strong><p>View your order history</p></div></div></section>
+<section id="shop" class="wrap section shop">
+  <div class="section-head"><div><span class="eyebrow">SHOP BY CATEGORY</span><h2>Find what you need.</h2></div><a href="{{ url_for('home') }}#shop" class="text-link">View all products</a></div>
+  <div class="category-row">
+    <a class="category {% if not category %}selected{% endif %}" href="{{ url_for('home',q=q,sort=sort) }}#shop"><span class="category-icon">⊞</span>All products</a>
+    {% set icons = ['✚','✧','◉','♡','☁','✿'] %}
+    {% for c in categories %}<a class="category {% if category==c %}selected{% endif %}" href="{{ url_for('home',category=c,q=q,sort=sort) }}#shop"><span class="category-icon">{{ icons[loop.index0] }}</span>{{ c }}</a>{% endfor %}
+  </div>
+  <div class="catalogue-head"><div><h3>Everyday picks</h3><p>{{ products|length }} products{% if q %} · Search: {{ q }}{% endif %}</p></div>
+    <form class="sort" action="{{ url_for('home') }}#shop" method="get"><input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="category" value="{{ category }}"><label for="sort">Sort by</label><select id="sort" name="sort"><option value="featured" {% if sort=='featured' %}selected{% endif %}>Featured</option><option value="low" {% if sort=='low' %}selected{% endif %}>Price: low to high</option><option value="high" {% if sort=='high' %}selected{% endif %}>Price: high to low</option><option value="name" {% if sort=='name' %}selected{% endif %}>Name: A–Z</option></select><button class="outline compact" type="submit">Apply</button></form>
+  </div>
+  <div class="product-grid">
+    {% for p in products %}
+    <article class="product-card"><a class="product-photo" href="{{ url_for('product_detail',product_id=p.id) }}"><img src="{{ url_for('static',filename='assets/'+p.image) }}" alt="Illustrative {{ p.name }}" loading="lazy"></a>
+      <div class="product-body"><span class="product-category">{{ p.category }}</span><a class="product-title" href="{{ url_for('product_detail',product_id=p.id) }}">{{ p.name }}</a><p class="product-desc">{{ p.description }}</p><div class="stock-label {% if p.stock==0 %}out{% endif %}">{{ 'In stock · '+p.stock|string+' available' if p.stock else 'Out of stock' }}</div>
+        <div class="product-bottom"><span class="price">{{ rupees(p.price) }}</span><form action="{{ url_for('add_cart',product_id=p.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="add" type="submit" {% if p.stock==0 %}disabled{% endif %}>+ Add to cart</button></form></div></div>
+    </article>
+    {% else %}<div class="empty full-row"><h3>No products found</h3><p>Try a different search or category.</p><a class="outline" href="{{ url_for('home') }}#shop">Reset filters</a></div>{% endfor %}
+  </div>
+  <p class="sample-note">All products and prices are illustrative, not actual stock or medical recommendations.</p>
+</section>
+<section class="wrap prescription" id="prescriptions"><div class="rx-symbol">℞</div><div><span class="eyebrow">PRESCRIPTION CARE</span><h2>Have a prescription?</h2><p>This educational project does not accept prescriptions, health records, prescription medicines, payments or real delivery requests.</p></div><a class="outline" href="#help">Learn more</a></section>
+<section class="wrap section info-section" id="help"><div class="info-intro"><span class="eyebrow">HERE TO HELP</span><h2>Good care starts<br>with clarity.</h2><p>A quick guide to exploring our pharmacy project.</p></div><div class="faq">
+<details open><summary>Can I place an actual order?</summary><p>No. The checkout creates a demonstration record that can be viewed by the admin; there are no payments or deliveries.</p></details><details><summary>Can I buy prescription medicines?</summary><p>No, only illustrative generic personal care products and supplies are included.</p></details><details><summary>How can I view my order?</summary><p>Sign in with a sample customer account and open My orders. Admins can update the demonstration status.</p></details><details><summary>Is this a live pharmacy?</summary><p>No. Use made-up account details and a disposable password for this educational website.</p></details></div></section>
+{% endblock %}

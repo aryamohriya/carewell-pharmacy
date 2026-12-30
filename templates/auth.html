@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Admin sign-in' if mode=='admin' else 'Create account' if mode=='register' else 'Sign in' }} | Carewell{% endblock %}
+{% block content %}
+<section class="wrap auth-page">
+  <div class="auth-card">
+    <div class="account-art"><div><span class="eyebrow">CAREWELL PHARMACY</span><h2>Make care<br>part of your day.</h2><p>{{ 'Manage your catalogue and demo orders.' if mode=='admin' else 'Your everyday essentials, in one place.' }}</p></div></div>
+    <div class="account-panel"><span class="eyebrow">{{ 'ADMIN ACCESS' if mode=='admin' else 'YOUR ACCOUNT' }}</span><h2>{{ 'Admin sign-in.' if mode=='admin' else 'Create your account.' if mode=='register' else 'Welcome back.' }}</h2><p class="intro-text">{{ 'Use the administrator credentials configured during setup.' if mode=='admin' else 'Use made-up details and a disposable password for this project.' }}</p>
+    {% if mode!='admin' %}<div class="auth-tabs"><a class="{{ 'active' if mode=='login' }}" href="{{ url_for('login') }}">Sign in</a><a class="{{ 'active' if mode=='register' }}" href="{{ url_for('register') }}">Sign up</a></div>{% endif %}
+    <form method="post" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if mode=='register' %}<label for="name">Display name</label><input id="name" name="name" maxlength="80" required placeholder="Sample Name" value="{{ request.form.get('name','') }}">{% endif %}
+      <label for="email">Email address</label><input id="email" name="email" type="email" required maxlength="200" autocomplete="username" placeholder="you@example.com" value="{{ request.form.get('email','') }}">
+      <label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" required maxlength="128" {% if mode=='register' %}minlength="8" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %} placeholder="Enter password"><button class="password-toggle" type="button" data-password="password">Show</button></div>
+      {% if mode=='register' %}<label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" minlength="8" maxlength="128" required autocomplete="new-password" placeholder="Repeat password">{% endif %}
+      <button class="primary full" type="submit">{{ 'Create account' if mode=='register' else 'Sign in' }}</button>
+    </form>
+    {% if mode=='admin' %}<a class="link-row" href="{{ url_for('login') }}">Customer sign-in</a>{% else %}<a class="link-row" href="{{ url_for('admin_login') }}">Administrator sign-in</a>{% endif %}
+    <p class="auth-note">Educational project only. Do not enter medical data, real prescription information, or a password you use elsewhere.</p></div>
+  </div>
+</section>
+{% endblock %}

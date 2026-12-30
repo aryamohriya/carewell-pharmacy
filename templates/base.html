@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Carewell Pharmacy | Everyday care, made simple{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='fullstack.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+  <div class="announcement"><div class="wrap"><span>Everyday essentials, thoughtfully organised</span><span class="demo-tag">Educational demo · No real sales</span></div></div>
+  <div class="wrap header-main">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="Carewell Pharmacy home"><span class="brandmark" aria-hidden="true"><i></i><b></b></span><span><strong>carewell<span>.</span></strong><small>PHARMACY</small></span></a>
+    <form class="search" role="search" action="{{ url_for('home') }}#shop" method="get"><span class="search-icon" aria-hidden="true"></span><input name="q" type="search" aria-label="Search products" placeholder="Search health & personal care essentials..." value="{{ q|default('') }}"><button type="submit">Search</button></form>
+    <div class="header-actions">
+      {% if user %}
+        {% if user.role == 'admin' %}<a class="account-toggle" href="{{ url_for('admin_dashboard') }}">Admin panel</a>
+        {% else %}<a class="account-toggle" href="{{ url_for('my_orders') }}"><span class="person-icon" aria-hidden="true"></span> My orders</a>{% endif %}
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="account-toggle" type="submit">Sign out</button></form>
+      {% else %}<a class="account-toggle" href="{{ url_for('login') }}"><span class="person-icon" aria-hidden="true"></span> Sign in</a>{% endif %}
+      <a class="cart-toggle" href="{{ url_for('cart') }}"><span class="bag" aria-hidden="true"></span><span>My cart</span><span class="cart-count">{{ cart_count }}</span></a>
+    </div>
+  </div>
+  <div class="navrow"><div class="wrap nav-inner"><button class="menu-toggle" id="mobile-toggle" aria-expanded="false" aria-controls="nav-links">☰ Categories</button>
+    <nav id="nav-links" aria-label="Main navigation"><a href="{{ url_for('home') }}#shop">Shop all</a>{% for c in categories %}<a href="{{ url_for('home', category=c) }}#shop">{{ c }}</a>{% endfor %}</nav>
+    <a class="rx-link" href="{{ url_for('home') }}#prescriptions">℞ Prescription information</a>
+  </div></div>
+</header>
+{% with messages=get_flashed_messages(with_categories=true) %}
+  {% if messages %}<div class="wrap flash-stack" role="status">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+<main id="main">{% block content %}{% endblock %}</main>
+<footer>
+<div class="wrap footer"><div><a class="brand" href="{{ url_for('home') }}"><span class="brandmark" aria-hidden="true"><i></i><b></b></span><span><strong>carewell<span>.</span></strong><small>PHARMACY</small></span></a><p>Everyday care, made simple.</p></div><div><strong>Explore</strong><a href="{{ url_for('home') }}#shop">Shop essentials</a><a href="{{ url_for('home') }}#help">Help & FAQs</a><a href="{{ url_for('admin_login') }}">Admin sign-in</a></div><div><strong>About Carewell</strong><p>Educational pharmacy website.<br>No real purchases, prescriptions or medical services.</p></div></div>
+<div class="wrap footer-bottom"><span>© 2026 Carewell Pharmacy · Educational project</span><a href="#top">Back to top</a></div>
+</footer>
+<script defer src="{{ url_for('static',filename='app.js') }}"></script>
+</body>
+</html>

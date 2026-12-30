@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}My orders | Carewell{% endblock %}
+{% block content %}
+<section class="wrap page-section"><span class="eyebrow">YOUR ACCOUNT</span><h2>My demo orders</h2><p class="muted">Welcome, {{ user.name }}. These are demonstration records only.</p>
+{% for order in orders %}<article class="surface order-card"><div class="order-top"><div><h3>Order #{{ order.id }}</h3><p>{{ order.created.strftime('%d %b %Y') }}</p></div><span class="status-pill status-{{ order.status|lower }}">{{ order.status }}</span></div>
+{% for item in order.items %}<div class="order-line"><span>{{ item.quantity }} × {{ item.name }}</span><strong>{{ rupees(item.price*item.quantity) }}</strong></div>{% endfor %}
+<div class="total"><span>Sample total</span><strong>{{ rupees(order.total) }}</strong></div></article>
+{% else %}<div class="empty cart-page-empty"><h3>No orders yet</h3><p>Place a sample order after adding items to your cart.</p><a class="primary" href="{{ url_for('home') }}#shop">Explore essentials</a></div>{% endfor %}
+</section>
+{% endblock %}

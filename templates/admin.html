@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin · Carewell Pharmacy</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='styles.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='fullstack.css') }}">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+<aside class="admin-sidebar">
+  <a class="brand" href="{{ url_for('admin_dashboard') }}"><span class="brandmark" aria-hidden="true"><i></i><b></b></span><span><strong>carewell<span>.</span></strong><small>ADMIN PANEL</small></span></a>
+  <div class="admin-nav-label">Manage pharmacy</div>
+  <nav class="admin-nav" aria-label="Administration">
+    <a class="{{ 'active' if page=='dashboard' }}" href="{{ url_for('admin_dashboard') }}"><span aria-hidden="true">▦</span> Dashboard</a>
+    <a class="{{ 'active' if page in ['products','product_form'] }}" href="{{ url_for('admin_products') }}"><span aria-hidden="true">▣</span> Products</a>
+    <a class="{{ 'active' if page=='orders' }}" href="{{ url_for('admin_orders') }}"><span aria-hidden="true">▤</span> Orders</a>
+    <a class="{{ 'active' if page=='customers' }}" href="{{ url_for('admin_customers') }}"><span aria-hidden="true">◎</span> Customers</a>
+  </nav>
+  <div class="sidebar-bottom"><a href="{{ url_for('home') }}">↗ Visit storefront</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form><small>Educational demo</small></div>
+</aside>
+<main class="admin-main">
+  {% set headings={'dashboard':'Dashboard','products':'Product catalogue','product_form':('Add product' if new else 'Edit product'),'orders':'Manage orders','customers':'Customers'} %}
+  <header class="admin-top"><span>Carewell Pharmacy / {{ headings[page] }}</span><div class="admin-profile"><div class="avatar">A</div><div><strong>{{ user.name }}</strong><small>Administrator</small></div></div></header>
+  <div class="admin-content">
+    {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack" role="status">{% for kind,msg in messages %}<div class="flash {{ kind }}">{{ msg }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+    <div class="admin-heading"><div><h1>{{ headings[page] }}</h1><p>{% if page=='dashboard' %}An overview of your pharmacy demonstration.{% elif page=='products' %}Manage sample products, prices and available stock.{% elif page=='product_form' %}Enter the details for an illustrative product.{% elif page=='orders' %}Review and update demonstration orders.{% else %}Registered sample customer accounts.{% endif %}</p></div>
+    {% if page in ['dashboard','products'] %}<a class="primary" href="{{ url_for('admin_product_new') }}">+ Add product</a>{% elif page=='product_form' %}<a class="outline" href="{{ url_for('admin_products') }}">Back to products</a>{% endif %}</div>
+    {% if page=='dashboard' %}
+      <div class="stats-grid">
+        <div class="stat-card"><span>Active products</span><strong>{{ product_count }}</strong><a href="{{ url_for('admin_products') }}">View catalogue ↗</a></div>
+        <div class="stat-card"><span>Total demo orders</span><strong>{{ order_count }}</strong><a href="{{ url_for('admin_orders') }}">View orders ↗</a></div>
+        <div class="stat-card"><span>Registered customers</span><strong>{{ customers }}</strong><a href="{{ url_for('admin_customers') }}">View customers ↗</a></div>
+        <div class="stat-card pending-stat"><span>Pending orders</span><strong>{{ pending }}</strong><a href="{{ url_for('admin_orders') }}">Review orders ↗</a></div>
+      </div>
+      <div class="admin-grid">
+        <section class="admin-panel"><div class="panel-head"><h2>Recent orders</h2><a class="text-link" href="{{ url_for('admin_orders') }}">View all</a></div>
+          <div class="table-scroll"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>{% for o in recent %}<tr><td>#{{ o.id }}</td><td>{{ o.customer.name }}</td><td>{{ rupees(o.total) }}</td><td><span class="status-pill status-{{ o.status|lower }}">{{ o.status }}</span></td></tr>{% else %}<tr><td colspan="4" class="table-empty">No orders yet. Place a customer demo order to get started.</td></tr>{% endfor %}</tbody></table></div>
+        </section>
+        <section class="admin-panel"><div class="panel-head"><h2>Low stock</h2><a class="text-link" href="{{ url_for('admin_products') }}">Manage</a></div><div class="stock-list">{% for p in low_stock %}<a href="{{ url_for('admin_product_edit',product_id=p.id) }}"><img src="{{ url_for('static',filename='assets/'+p.image) }}" alt=""><span>{{ p.name }}<small>{{ p.stock }} left</small></span></a>{% else %}<div class="stock-ok"><span>✓</span><strong>Stock looks good</strong><p>No active products have 5 or fewer units.</p></div>{% endfor %}</div></section>
+      </div>
+    {% elif page=='products' %}
+      <section class="admin-panel"><div class="panel-head"><h2>All products ({{ products|length }})</h2><span class="muted">Hidden products retain order history.</span></div><div class="table-scroll"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Visibility</th><th>Actions</th></tr></thead><tbody>
+      {% for p in products %}<tr><td><div class="table-product"><img src="{{ url_for('static', filename='assets/'+p.image) }}" alt=""><strong>{{ p.name }}</strong></div></td><td>{{ p.category }}</td><td>{{ rupees(p.price) }}</td><td>{{ p.stock }}</td><td><span class="status-pill {{ 'status-completed' if p.active else 'status-cancelled' }}">{{ 'Visible' if p.active else 'Hidden' }}</span></td><td><div class="table-actions"><a class="outline compact" href="{{ url_for('admin_product_edit',product_id=p.id) }}">Edit</a><form method="post" action="{{ url_for('admin_product_toggle',product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="outline compact" type="submit">{{ 'Hide' if p.active else 'Restore' }}</button></form></div></td></tr>{% else %}<tr><td colspan="6" class="table-empty">No products.</td></tr>{% endfor %}
+      </tbody></table></div></section>
+    {% elif page=='product_form' %}
+      <form class="admin-panel edit-form" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+          <label>Product name<input name="name" required maxlength="120" value="{{ request.form.get('name',product.name or '') }}" placeholder="e.g. Hand wash"></label>
+          <label>Category<select name="category" required>{% for c in categories %}<option {% if request.form.get('category',product.category)==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+          <label>Price (₹)<input type="number" name="price" min="1" max="100000" required value="{{ request.form.get('price',product.price if product.price is not none else '') }}"></label>
+          <label>Stock units<input type="number" name="stock" min="0" max="100000" required value="{{ request.form.get('stock',product.stock if product.stock is not none else '') }}"></label>
+          <label class="span-two">Description<textarea name="description" maxlength="300" rows="3" required>{{ request.form.get('description',product.description or '') }}</textarea></label>
+          <fieldset class="span-two image-picker"><legend>Choose an included product image</legend><div class="image-choices">{% for img in images %}<label><input type="radio" name="image" value="{{ img }}" {% if request.form.get('image',product.image or images[0])==img %}checked{% endif %}><img src="{{ url_for('static',filename='assets/'+img) }}" alt="{{ img.split('.')[0] }}"><small>{{ img.split('.')[0] }}</small></label>{% endfor %}</div></fieldset>
+        </div>
+        <button class="primary" type="submit">Save product</button>
+      </form>
+    {% elif page=='orders' %}
+      <section class="admin-panel"><div class="panel-head"><h2>All demo orders ({{ orders|length }})</h2></div><div class="table-scroll"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Update status</th></tr></thead><tbody>
+      {% for o in orders %}<tr><td><strong>#{{ o.id }}</strong><small>{{ o.created.strftime('%d %b %Y') }}</small></td><td>{{ o.customer.name }}<small>{{ o.customer.email }}</small></td><td>{% for item in o.items %}<small>{{ item.quantity }} × {{ item.name }}</small>{% endfor %}</td><td>{{ rupees(o.total) }}</td><td><span class="status-pill status-{{ o.status|lower }}">{{ o.status }}</span></td><td>{% if o.status in ['Pending','Confirmed'] %}<form class="status-form" method="post" action="{{ url_for('admin_order_status',order_id=o.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select aria-label="New status for order {{ o.id }}" name="status" required><option value="" selected disabled>Choose status</option><option>{{ 'Confirmed' if o.status=='Pending' else 'Completed' }}</option><option>Cancelled</option></select><button class="outline compact" type="submit">Save</button></form>{% else %}<span class="muted">Final</span>{% endif %}</td></tr>{% else %}<tr><td colspan="6" class="table-empty">No demo orders have been placed yet.</td></tr>{% endfor %}
+      </tbody></table></div></section><p class="sample-note">Cancelling a pending or confirmed demo order returns its items to available stock.</p>
+    {% elif page=='customers' %}
+      <section class="admin-panel"><div class="panel-head"><h2>Registered customers ({{ customers|length }})</h2></div><div class="table-scroll"><table><thead><tr><th>ID</th><th>Display name</th><th>Email</th><th>Joined</th></tr></thead><tbody>
+      {% for c in customers %}<tr><td>#{{ c.id }}</td><td><strong>{{ c.name }}</strong></td><td>{{ c.email }}</td><td>{{ c.created.strftime('%d %b %Y') }}</td></tr>{% else %}<tr><td colspan="4" class="table-empty">No customer accounts yet.</td></tr>{% endfor %}
+      </tbody></table></div></section>
+    {% endif %}
+    <p class="admin-footer">Carewell Pharmacy · Demo inventory and order management · No actual sales</p>
+  </div>
+</main>
+</div>
+</body>
+</html>

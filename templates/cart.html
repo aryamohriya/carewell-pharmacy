@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Shopping cart | Carewell{% endblock %}
+{% block content %}
+<section class="wrap page-section">
+<span class="eyebrow">YOUR ESSENTIALS</span><h2>My shopping cart</h2>
+{% if lines %}
+<div class="checkout-grid">
+<div class="surface">
+{% for line in lines %}
+  <article class="checkout-item"><a href="{{ url_for('product_detail',product_id=line.product.id) }}"><img src="{{ url_for('static',filename='assets/'+line.product.image) }}" alt="{{ line.product.name }}"></a><div><strong>{{ line.product.name }}</strong><p>{{ rupees(line.product.price) }} each · {{ line.product.stock }} available</p><form class="qty-form" method="post" action="{{ url_for('update_cart',product_id=line.product.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="qty-{{ line.product.id }}">Quantity</label><input id="qty-{{ line.product.id }}" type="number" name="quantity" min="0" max="99" value="{{ line.quantity }}" required><button class="outline compact" type="submit">Update</button><button class="text-btn remove-btn" type="submit" name="action" value="remove" formnovalidate>Remove</button></form></div><strong>{{ rupees(line.subtotal) }}</strong></article>
+{% endfor %}
+<a href="{{ url_for('home') }}#shop" class="text-link">Continue shopping</a>
+</div>
+<div class="surface summary-box"><h3>Order summary</h3><div class="total"><span>Sample subtotal</span><strong>{{ rupees(total) }}</strong></div><p>Demo order only. No payment or delivery information is collected.</p>
+{% if user and user.role=='customer' %}<form method="post" action="{{ url_for('checkout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="checkline"><input type="checkbox" name="demo_agree" value="yes" required> I understand this is a demonstration.</label><button class="primary full" type="submit">Place demo order</button></form>
+{% elif user and user.role=='admin' %}<p class="muted">Admin account. Sign out and use a customer account to place a demo order.</p>
+{% else %}<a href="{{ url_for('login') }}" class="primary full">Sign in to continue</a><a href="{{ url_for('register') }}" class="link-row">Create account</a>{% endif %}
+</div></div>
+{% else %}<div class="empty cart-page-empty"><h3>Your cart is empty.</h3><p>Browse everyday essentials to start your demonstration order.</p><a class="primary" href="{{ url_for('home') }}#shop">Explore essentials</a></div>{% endif %}
+</section>
+{% endblock %}
